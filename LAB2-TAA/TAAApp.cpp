@@ -1858,4 +1858,6 @@ std::array<const CD3DX12_STATIC_SAMPLER_DESC, 7> TAAApp::GetStaticSamplers()
         anisotropicWrap, anisotropicClamp,
         shadow
     };
+
+    //11
 }

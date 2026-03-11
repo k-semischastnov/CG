@@ -1914,22 +1914,33 @@ void DX12App::BuildRenderItems()
 
 	BuildRenderItem("box", "bricks0", XMMatrixScaling(100.f, 1.f, 100.f) * XMMatrixTranslation(0.f, -10.f, 0.f), nullptr, 0, 1.f, 10.f);
 
-	//BuildRenderItem("trex", "trex", XMMatrixTranslation(40.f, -5.f, -60.f), nullptr, 0, 2.f);
+	// Alpha-tested "grass card" demo: a standing quad above the ground casting a cut-out shadow.
+	BuildRenderItem(
+		"quad",
+		"grassAlpha",
+		XMMatrixRotationX(-XM_PIDIV2) * XMMatrixRotationY(0.6f) * XMMatrixTranslation(0.f, -5.f, -5.f),
+		nullptr,
+		(int)RenderLayer::AlphaTest,
+		20.0f,
+		2.0f
+	);
+
+	BuildRenderItem("trex", "trex", XMMatrixTranslation(40.f, -5.f, -60.f), nullptr, 0, 2.f);
 
 	std::vector<std::string> BaryonyxLODs = { "Baryonyx", "box" };
-//	BuildRenderItem("Baryonyx", "gorg", XMMatrixTranslation(0.f, -5.f, 20.f), nullptr);
+	BuildRenderItem("Baryonyx", "gorg", XMMatrixTranslation(0.f, -5.f, 20.f), nullptr);
 	BuildRenderItem("Baryonyx", "gorg", XMMatrixTranslation(-30.f, -5.f, 40.f), nullptr);
-	//BuildRenderItem("Baryonyx", "gorg", XMMatrixTranslation(30.f, -5.f, 0.f), nullptr);
+	BuildRenderItem("Baryonyx", "gorg", XMMatrixTranslation(30.f, -5.f, 0.f), nullptr);
 
-	//float spacing = 7.f;
-	//for (int i = 0; i < 11; i++)
-	//{
-	//	for (int j = 0; j < 11; j++)
-	//	{
-	//		BuildRenderItem("sphere", "sphere_" + std::to_string(i) + "_" + std::to_string(j),
-	//			XMMatrixTranslation(i * spacing - 80.f, 0.f, j * spacing - 80.f), nullptr, 0, 3);
-	//	}
-	//}
+	float spacing = 7.f;
+	for (int i = 0; i < 11; i++)
+	{
+		for (int j = 0; j < 11; j++)
+		{
+			BuildRenderItem("sphere", "sphere_" + std::to_string(i) + "_" + std::to_string(j),
+				XMMatrixTranslation(i * spacing - 80.f, 0.f, j * spacing - 80.f), nullptr, 0, 3);
+		}
+	}
 }
 
 void DX12App::BuildLightObjects()
@@ -2668,4 +2679,3 @@ std::array<const CD3DX12_STATIC_SAMPLER_DESC, 7> DX12App::GetStaticSamplers()
 		anisotropicWrap, anisotropicClamp,
 		shadow };
 }
-

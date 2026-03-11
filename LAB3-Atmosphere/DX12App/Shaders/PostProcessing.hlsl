@@ -162,8 +162,8 @@ float MiePhaseHG(float mu, float g)
 }
 
 
-// - transmittance пїЅ current color is attenuated by the atmosphere (the farther we look, the denser the air -> the darker it becomes through the atmosphere)
-// - inscatter пїЅ air molecules scatter light -> a bluish tint, and the direct sunlight is scattered along its path toward you
+// - transmittance – current color is attenuated by the atmosphere (the farther we look, the denser the air -> the darker it becomes through the atmosphere)
+// - inscatter – air molecules scatter light -> a bluish tint, and the direct sunlight is scattered along its path toward you
 struct AerialResult
 {
     float3 inscatter;
@@ -174,19 +174,19 @@ AerialResult IntegrateAerial(float3 camPos, float tMax, float3 V, bool isSkyRay)
 {
     if (isSkyRay)
     {
-        // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ tMax пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
-        // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
-        float horizonLimit = 50000.0f; // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ 50 пїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+        // Ограничиваем tMax для горизонтальных лучей
+        // Горизонтальные лучи должны иметь ограниченную длину
+        float horizonLimit = 50000.0f; // Максимум 50 км для горизонта
         tMax = min(tMax, horizonLimit);
     }
     
-    tMax = max(tMax, 1.0f); // пїЅпїЅпїЅпїЅпїЅпїЅпїЅ 1 пїЅпїЅпїЅпїЅ
+    tMax = max(tMax, 1.0f); // Минимум 1 метр
     
-    // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
-    // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
-    int N = 64; // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+    // Адаптивное количество шагов в зависимости от расстояния
+    // Логарифмическое распределение для лучшего покрытия дальних областей
+    int N = 64; // Фиксированное количество для стабильности
     
-    // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
+    // Используем логарифмическое распределение шагов
     float logStart = 0.1f;
     float logEnd = log(tMax + 1.0f);
     float logStep = (logEnd - logStart) / N;
@@ -214,28 +214,28 @@ AerialResult IntegrateAerial(float3 camPos, float tMax, float3 V, bool isSkyRay)
         float3 pos = camPos + V * dist;
         float h = max(0.0f, pos.y - GroundLevelY);
         
-        // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+        // Плотность с ограничением
         float dR = exp(-h / max(RayleighScaleHeight, 1.0f)) * DensityScale;
         float dM = exp(-h / max(MieScaleHeight, 1.0f)) * DensityScale;
         
         float3 sigma_a = BetaRayleigh * dR + BetaMieExt * dM;
         
-        // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
-        // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
-        float sunDist = 50000.0f; // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+        // Освещенность солнца с учетом затухания
+        // Ограничиваем максимальное расстояние для расчета затухания солнца
+        float sunDist = 50000.0f; // Фиксированное большое значение
         float3 T_light = exp(-sigma_a * sunDist);
         
-        // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+        // Инсэттеринг
         float3 S = (phaseR * BetaRayleigh * dR + phaseM * BetaMieSca * dM)
                    * SunIntensity * T_light;
         
-        // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+        // Накопление с учетом текущей прозрачности
         AccumulatedLight += Transmission * S * dt;
         
-        // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ (пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ)
+        // Обновление прозрачности (затухание)
         Transmission *= exp(-sigma_a * dt);
         
-        // пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ
+        // Ранний выход если прозрачность очень мала
         if (max(Transmission.x, max(Transmission.y, Transmission.z)) < 0.001f)
             break;
     }
@@ -247,12 +247,12 @@ AerialResult IntegrateAerial(float3 camPos, float tMax, float3 V, bool isSkyRay)
     float horizonCorrection = 1.0f;
     float viewDotUp = dot(V, float3(0, 1, 0));
     
-    if (abs(viewDotUp) < 0.1f) // пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ
+    if (abs(viewDotUp) < 0.1f) // Почти горизонтальный луч
     {
-        // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+        // Уменьшаем инсэттеринг для горизонта
         horizonCorrection = smoothstep(0.0f, 0.1f, abs(viewDotUp));
         
-        // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+        // Увеличиваем затухание
         float extraAttenuation = 1.0f - horizonCorrection;
         r.inscatter *= (1.0f - extraAttenuation * 0.7f);
         r.transmittance *= (1.0f - extraAttenuation * 0.3f);
@@ -263,14 +263,18 @@ AerialResult IntegrateAerial(float3 camPos, float tMax, float3 V, bool isSkyRay)
 
 bool IsSkyPixel(float2 UV, float depth, float3 normal)
 {
+    // Метод 1: проверка глубины (NDC z после деления на w)
     bool isDepthSky = (depth >= 1.0f - 1e-5f);
     
+    // Метод 2: проверка нормалей (небо не имеет нормалей)
     bool isNormalSky = (dot(normal, normal) < 1e-6f);
     
+    // Метод 3: проверка по расстоянию до камеры
     float3 worldPos = RestoreWorldPosition(UV, depth);
     float distToCamera = length(worldPos - gEyePosW);
     bool isFarAway = (distToCamera > gFarZ * 0.95f);
     
+    // Комбинируем условия
     return (isDepthSky || isNormalSky) && isFarAway;
 }
 
@@ -288,6 +292,8 @@ float4 PS(VertexOut pin) : SV_Target
     float normalLen2 = dot(normal, normal);
     
     // *** Atmosphere ***
+    
+    
     bool isSky = IsSkyPixel(UV, depth, normal);
 
 
@@ -345,6 +351,26 @@ float4 PS(VertexOut pin) : SV_Target
     
     if (gEffectIntensity <= 0.0f)
         return color;
+    
+    // Post Effects
+    /*switch (gEffectType)
+    {
+        case 0: // Lens blur only
+            return LensBlur(pin.TexC, depth);
+            
+        case 1: // Chromatic Aberration only
+            return lerp(color,
+                      ChromaticAberration(pin.TexC, gChromaticIntensity, gChromaticDirection),
+                      gEffectIntensity);
+            
+        case 2: // Combined
+            float4 blurred = LensBlur(pin.TexC, depth);
+            float4 chromatic = ChromaticAberration(pin.TexC, gChromaticIntensity, gChromaticDirection);
+            return lerp(color, lerp(blurred, chromatic, 0.5f), gEffectIntensity);
+            
+        default:
+            return color;
+    }*/
     
     return color;
 }
